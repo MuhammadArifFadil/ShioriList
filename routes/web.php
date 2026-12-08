@@ -8,13 +8,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    if (Auth::check()) {
-        return Auth::user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('my-animes.index');
+    $user = Auth::user();
+
+    if ($user && $user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
     }
 
-    return view('auth.login');
+    return view('home', [
+        'animeCount' => $user ? $user->animeLogs()->count() : null,
+        'comicCount' => $user ? $user->comicLogs()->count() : null,
+    ]);
 })->name('home');
 
 Route::middleware('guest')->group(function () {

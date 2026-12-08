@@ -132,4 +132,35 @@ class ShioriListTest extends TestCase
         $this->assertDatabaseHas('comics', ['title' => 'My Custom Manhwa']);
         $this->assertEquals(1, Comic::where('mal_id', 11)->count());
     }
+
+    public function test_home_page_shows_anime_and_comic_boxes_with_login_and_signup_for_guests(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Anime Watchlist')
+            ->assertSee('Comic Reading List')
+            ->assertSee('Buat Akun Terlebih Dahulu')
+            ->assertSee('Login')
+            ->assertSee('Sign Up');
+    }
+
+    public function test_login_distinguishes_wrong_email_and_wrong_password(): void
+    {
+        User::factory()->create([
+            'email' => 'kurone@gmail.com',
+            'password' => bcrypt('secret123'),
+        ]);
+
+        // Wrong email
+        $this->post('/login', [
+            'email' => 'notfound@gmail.com',
+            'password' => 'secret123',
+        ])->assertSessionHasErrors('email');
+
+        // Wrong password
+        $this->post('/login', [
+            'email' => 'kurone@gmail.com',
+            'password' => 'wrongpass',
+        ])->assertSessionHasErrors('password');
+    }
 }

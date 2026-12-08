@@ -23,15 +23,24 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        $user = User::where('email', $credentials['email'])->first();
 
-            return $this->redirectByRole($request->user());
+        if (! $user) {
+            return back()->withErrors([
+                'email' => 'Email / Gmail tidak terdaftar. Silakan periksa kembali atau daftar akun baru.',
+            ])->onlyInput('email');
         }
 
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+        if (! Hash::check($credentials['password'], $user->password)) {
+            return back()->withErrors([
+                'password' => 'Password yang Anda masukkan salah. Silakan coba lagi.',
+            ])->onlyInput('email');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        return $this->redirectByRole($user);
     }
 
     public function showRegister(): View
@@ -57,7 +66,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('my-animes.index');
+        return redirect()->route('home');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -66,13 +75,13 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('home');
     }
 
     private function redirectByRole(User $user): RedirectResponse
     {
         return $user->isAdmin()
             ? redirect()->route('admin.dashboard')
-            : redirect()->route('my-animes.index');
+            : redirect()->route('home');
     }
 }

@@ -14,13 +14,19 @@
         <div>
             <label for="email" class="block text-sm font-medium text-slate-300 mb-1">Email</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                   class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                   class="w-full rounded-lg bg-slate-950 border px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none {{ $errors->has('email') ? 'border-rose-500 focus:border-rose-400' : 'border-slate-700 focus:border-indigo-500' }}">
+            @error('email')
+                <p class="mt-1.5 text-xs text-rose-400">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
             <label for="password" class="block text-sm font-medium text-slate-300 mb-1">Password</label>
             <input id="password" name="password" type="password" required
-                   class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                   class="w-full rounded-lg bg-slate-950 border px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none {{ $errors->has('password') ? 'border-rose-500 focus:border-rose-400' : 'border-slate-700 focus:border-indigo-500' }}">
+            @error('password')
+                <p class="mt-1.5 text-xs text-rose-400">{{ $message }}</p>
+            @enderror
         </div>
 
         <button type="submit"
@@ -31,7 +37,7 @@
 
     <p class="mt-6 text-center text-sm text-slate-400">
         Don't have an account?
-        <a href="{{ route('register') }}" class="text-indigo-400 hover:underline font-medium">Register</a>
+        <a href="{{ route('register') }}" class="text-indigo-400 hover:underline font-medium">Sign Up</a>
     </p>
 </div>
 @endsection
