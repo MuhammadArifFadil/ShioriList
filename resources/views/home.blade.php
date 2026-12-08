@@ -43,20 +43,27 @@
 
     <!-- Two Main Boxes: Left = Anime, Right = Comic -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Left Box: Anime (Solo Leveling) -->
+        <!-- Left Box: Anime -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-64 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg"
-                     alt="Solo Leveling Anime"
+                <img src="{{ $latestAnime?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg' }}"
+                     alt="{{ $latestAnime?->title ?? 'Solo Leveling Anime' }}"
                      onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
-                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+                     class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
-                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between">
-                    <span class="px-3 py-1 rounded-full bg-indigo-600/90 text-white text-xs font-bold uppercase tracking-wider">
-                        🎬 Anime
-                    </span>
+                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-3 py-1 rounded-full bg-indigo-600/90 text-white text-xs font-bold uppercase tracking-wider shrink-0">
+                            🎬 Anime
+                        </span>
+                        @if($latestAnime)
+                            <span class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-slate-200 truncate">
+                                Latest: {{ $latestAnime->title }}
+                            </span>
+                        @endif
+                    </div>
                     @auth
-                        <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-indigo-300 font-semibold">
+                        <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-indigo-300 font-semibold shrink-0">
                             {{ $animeCount }} Saved
                         </span>
                     @endauth
@@ -85,20 +92,27 @@
             </div>
         </div>
 
-        <!-- Right Box: Comic (Gintama) -->
+        <!-- Right Box: Comic -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-64 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg"
-                     alt="Gintama Comic"
+                <img src="{{ $latestComic?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg' }}"
+                     alt="{{ $latestComic?->title ?? 'Gintama Comic' }}"
                      onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"
-                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+                     class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
-                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between">
-                    <span class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-bold uppercase tracking-wider">
-                        📚 Comic
-                    </span>
+                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-bold uppercase tracking-wider shrink-0">
+                            📚 Comic
+                        </span>
+                        @if($latestComic)
+                            <span class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-slate-200 truncate">
+                                Latest: {{ $latestComic->title }}
+                            </span>
+                        @endif
+                    </div>
                     @auth
-                        <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-emerald-300 font-semibold">
+                        <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-emerald-300 font-semibold shrink-0">
                             {{ $comicCount }} Saved
                         </span>
                     @endauth

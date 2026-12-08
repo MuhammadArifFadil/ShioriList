@@ -163,4 +163,31 @@ class ShioriListTest extends TestCase
             'password' => 'wrongpass',
         ])->assertSessionHasErrors('password');
     }
+
+    public function test_home_page_displays_users_latest_added_anime_and_comic_images(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->post('/my-animes/import', [
+            'mal_id' => 52991,
+            'title' => 'Sousou no Frieren',
+            'image_url' => 'https://example.com/frieren.jpg',
+            'status' => 'watching',
+        ]);
+
+        $this->actingAs($user)->post('/my-comics/import', [
+            'mal_id' => 13,
+            'type' => 'Manga',
+            'title' => 'One Piece',
+            'image_url' => 'https://example.com/onepiece.jpg',
+            'status' => 'reading',
+        ]);
+
+        $this->actingAs($user)->get('/')
+            ->assertOk()
+            ->assertSee('https://example.com/frieren.jpg')
+            ->assertSee('Latest: Sousou no Frieren')
+            ->assertSee('https://example.com/onepiece.jpg')
+            ->assertSee('Latest: One Piece');
+    }
 }

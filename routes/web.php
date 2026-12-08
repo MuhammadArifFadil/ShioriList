@@ -14,9 +14,27 @@ Route::get('/', function () {
         return redirect()->route('admin.dashboard');
     }
 
+    $latestAnimeLog = $user
+        ? $user->animeLogs()
+            ->with('anime')
+            ->whereHas('anime', fn ($q) => $q->whereNotNull('image_url')->where('image_url', '!=', ''))
+            ->latest('id')
+            ->first()
+        : null;
+
+    $latestComicLog = $user
+        ? $user->comicLogs()
+            ->with('comic')
+            ->whereHas('comic', fn ($q) => $q->whereNotNull('image_url')->where('image_url', '!=', ''))
+            ->latest('id')
+            ->first()
+        : null;
+
     return view('home', [
         'animeCount' => $user ? $user->animeLogs()->count() : null,
         'comicCount' => $user ? $user->comicLogs()->count() : null,
+        'latestAnime' => $latestAnimeLog?->anime,
+        'latestComic' => $latestComicLog?->comic,
     ]);
 })->name('home');
 
