@@ -20,7 +20,7 @@
                     <a href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}"
                        class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-indigo-400">
                         <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
-                             class="h-9 w-9 rounded-lg object-cover bg-white p-0.5 shadow-sm">
+                             class="h-10 w-10 object-contain">
                         <span>ShioriList</span>
                     </a>
 
@@ -53,7 +53,6 @@
                     @auth
                         <div class="text-right hidden sm:block mr-1">
                             <p class="text-sm font-medium text-slate-200">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-slate-400 uppercase tracking-wider">{{ auth()->user()->role }}</p>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

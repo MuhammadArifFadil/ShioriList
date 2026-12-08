@@ -7,7 +7,7 @@
     <!-- Hero Header -->
     <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
         <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
-             class="h-24 w-24 mx-auto rounded-2xl object-cover bg-white p-1.5 shadow-lg">
+             class="h-28 w-28 mx-auto object-contain">
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Welcome to <span class="text-indigo-400">ShioriList</span>
         </h1>
