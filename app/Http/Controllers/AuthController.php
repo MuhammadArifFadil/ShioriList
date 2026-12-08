@@ -34,22 +34,6 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    public function demoLogin(Request $request, string $role): RedirectResponse
-    {
-        $email = match ($role) {
-            'admin' => 'admin@shiorilist.test',
-            'user' => 'user@shiorilist.test',
-            default => abort(404),
-        };
-
-        $user = User::where('email', $email)->firstOrFail();
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return $this->redirectByRole($user);
-    }
-
     public function showRegister(): View
     {
         return view('auth.register');
