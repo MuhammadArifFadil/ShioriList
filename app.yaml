@@ -7,7 +7,10 @@ env:
   APP_NAME: ShioriList
   APP_ENV: production
   APP_DEBUG: "false"
+  APP_URL: https://shiorilist.wasmer.app
+  DB_CONNECTION: mysql
   SESSION_DRIVER: database
+  ADMIN_NAME: Administrator
 
 capabilities:
   database:
