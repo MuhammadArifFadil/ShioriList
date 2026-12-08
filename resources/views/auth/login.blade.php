@@ -5,7 +5,9 @@
 @section('content')
 <div class="max-w-md mx-auto mt-10 bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
     <div class="text-center mb-8">
-        <h1 class="text-2xl font-bold text-indigo-400">🔖 ShioriList</h1>
+        <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
+             class="h-16 w-16 mx-auto mb-3 rounded-xl object-cover bg-white p-1 shadow">
+        <h1 class="text-2xl font-bold text-indigo-400">ShioriList</h1>
         <p class="text-sm text-slate-400 mt-1">Sign in to manage your Anime &amp; Comic lists</p>
     </div>
 

@@ -6,6 +6,8 @@
 <div class="space-y-8">
     <!-- Hero Header -->
     <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
+        <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
+             class="h-24 w-24 mx-auto rounded-2xl object-cover bg-white p-1.5 shadow-lg">
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Welcome to <span class="text-indigo-400">ShioriList</span>
         </h1>
@@ -41,13 +43,13 @@
 
     <!-- Two Main Boxes: Left = Anime, Right = Comic -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Left Box: Anime -->
+        <!-- Left Box: Anime (Solo Leveling) -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-64 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg"
-                     alt="Anime Tracker Banner"
-                     onerror="this.style.display='none'"
-                     class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg"
+                     alt="Solo Leveling Anime"
+                     onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
+                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
                 <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between">
                     <span class="px-3 py-1 rounded-full bg-indigo-600/90 text-white text-xs font-bold uppercase tracking-wider">
@@ -83,13 +85,13 @@
             </div>
         </div>
 
-        <!-- Right Box: Comic -->
+        <!-- Right Box: Comic (Gintama) -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-64 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/manga/banner/105398-4oM6E6a2P804.jpg"
-                     alt="Comic Tracker Banner"
-                     onerror="this.style.display='none'"
-                     class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg"
+                     alt="Gintama Comic"
+                     onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"
+                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
                 <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between">
                     <span class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-bold uppercase tracking-wider">

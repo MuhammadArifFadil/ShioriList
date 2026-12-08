@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'ShioriList') — Anime &amp; Comic Tracker</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/shiorilist-logo.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
@@ -17,8 +18,10 @@
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center gap-6">
                     <a href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}"
-                       class="flex items-center gap-2 text-lg font-bold tracking-tight text-indigo-400">
-                        <span>🔖 ShioriList</span>
+                       class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-indigo-400">
+                        <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
+                             class="h-9 w-9 rounded-lg object-cover bg-white p-0.5 shadow-sm">
+                        <span>ShioriList</span>
                     </a>
 
                     @auth
