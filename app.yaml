@@ -1,6 +1,6 @@
 kind: wasmer.io/App.v0
 name: shiorilist
-# owner: <your-wasmer-username>
+owner: ar_fals2508
 package: .
 
 env:
