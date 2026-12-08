@@ -1,0 +1,17 @@
+kind: wasmer.io/App.v0
+name: shiorilist
+# owner: <your-wasmer-username>
+package: .
+
+env:
+  APP_NAME: ShioriList
+  APP_ENV: production
+  APP_DEBUG: "false"
+  SESSION_DRIVER: database
+
+capabilities:
+  database:
+    engine: mysql
+  instaboot:
+    requests:
+      - path: /
