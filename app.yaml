@@ -18,3 +18,4 @@ capabilities:
   instaboot:
     requests:
       - path: /
+app_id: da_RxJIdtAU59WN
