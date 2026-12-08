@@ -1,0 +1,33 @@
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Database Backups & Local SQLite/SQL Dumps (PRIVATE)
+*.sql
+*.sqlite
+*.sqlite3
+
+# Application Logs & Encryption Keys (PRIVATE)
+/storage/logs/*.log
+/storage/*.key
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db

@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Models\Anime;
+use App\Models\AnimeLog;
+use App\Services\JikanService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AnimeLogController extends Controller
+{
+    private const STATUSES = ['watching', 'completed', 'plan_to_watch', 'dropped'];
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $status = $request->string('status')->toString();
+        $q = $request->string('q')->trim()->toString();
+        $viewMode = $request->string('view')->toString() === 'list' ? 'list' : 'grid';
+
+        $allLogs = AnimeLog::where('user_id', $user->id)->get();
+        $counts = [
+            'all' => $allLogs->count(),
+            'watching' => $allLogs->where('status', 'watching')->count(),
+            'completed' => $allLogs->where('status', 'completed')->count(),
+            'plan_to_watch' => $allLogs->where('status', 'plan_to_watch')->count(),
+            'dropped' => $allLogs->where('status', 'dropped')->count(),
+        ];
+
+        $logs = AnimeLog::with('anime')
+            ->where('user_id', $user->id)
+            ->when(in_array($status, self::STATUSES, true), fn ($query) => $query->where('status', $status))
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('review_notes', 'like', "%{$q}%")
+                        ->orWhereHas('anime', fn ($a) => $a->where('title', 'like', "%{$q}%")
+                            ->orWhere('studio', 'like', "%{$q}%"));
+                });
+            })
+            ->latest('updated_at')
+            ->get();
+
+        $existingAnimeIds = $allLogs->pluck('anime_id')->all();
+        $availableAnimes = Anime::whereNotIn('id', $existingAnimeIds)
+            ->orderBy('title')
+            ->get();
+
+        return view('user.animes.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'availableAnimes'));
+    }
+
+    public function searchApi(Request $request, JikanService $jikan): JsonResponse
+    {
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'min:2', 'max:100'],
+        ]);
+
+        return response()->json([
+            'data' => $jikan->searchAnime($validated['q'], 8),
+        ]);
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mal_id' => ['required', 'integer', 'min:1'],
+            'title' => ['required', 'string', 'max:255'],
+            'image_url' => ['nullable', 'string', 'max:500'],
+            'total_episodes' => ['nullable', 'integer', 'min:0'],
+            'studio' => ['nullable', 'string', 'max:150'],
+            'score_mal' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'synopsis' => ['nullable', 'string'],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
+            'current_episode' => ['nullable', 'integer', 'min:0'],
+            'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'review_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $status = $validated['status'] ?? 'watching';
+        $currentEpisode = $validated['current_episode'] ?? 0;
+        $personalRating = $validated['personal_rating'] ?? null;
+        $reviewNotes = $validated['review_notes'] ?? null;
+
+        $anime = Anime::updateOrCreate(
+            ['mal_id' => $validated['mal_id']],
+            [
+                'title' => $validated['title'],
+                'image_url' => $validated['image_url'] ?? null,
+                'total_episodes' => $validated['total_episodes'] ?? null,
+                'studio' => $validated['studio'] ?? null,
+                'score_mal' => $validated['score_mal'] ?? null,
+                'synopsis' => $validated['synopsis'] ?? null,
+            ]
+        );
+
+        AnimeLog::updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'anime_id' => $anime->id,
+            ],
+            [
+                'status' => $status,
+                'current_episode' => $status === 'completed' && $currentEpisode === 0
+                    ? ($anime->total_episodes ?? 0)
+                    : $currentEpisode,
+                'personal_rating' => $personalRating,
+                'review_notes' => $reviewNotes,
+                'completed_at' => $status === 'completed' ? today() : null,
+            ]
+        );
+
+        return redirect()->route('my-animes.index')
+            ->with('success', "Added \"{$anime->title}\" to your Anime list.");
+    }
+
+    public function storeManual(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mal_id' => ['nullable', 'integer', 'min:1'],
+            'title' => ['required', 'string', 'max:255'],
+            'image_url' => ['nullable', 'url', 'max:500'],
+            'total_episodes' => ['nullable', 'integer', 'min:1'],
+            'studio' => ['nullable', 'string', 'max:150'],
+            'score_mal' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'synopsis' => ['nullable', 'string'],
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'current_episode' => ['required', 'integer', 'min:0'],
+            'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'review_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $malId = $validated['mal_id'] ?? ((int) (Anime::max('mal_id') >= 900000000 ? Anime::max('mal_id') + 1 : 900000001));
+
+        $anime = Anime::updateOrCreate(
+            ['mal_id' => $malId],
+            [
+                'title' => $validated['title'],
+                'image_url' => $validated['image_url'] ?? null,
+                'total_episodes' => $validated['total_episodes'] ?? null,
+                'studio' => $validated['studio'] ?? null,
+                'score_mal' => $validated['score_mal'] ?? null,
+                'synopsis' => $validated['synopsis'] ?? null,
+            ]
+        );
+
+        AnimeLog::updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'anime_id' => $anime->id,
+            ],
+            [
+                'status' => $validated['status'],
+                'current_episode' => $validated['current_episode'],
+                'personal_rating' => $validated['personal_rating'] ?? null,
+                'review_notes' => $validated['review_notes'] ?? null,
+                'completed_at' => $validated['status'] === 'completed' ? today() : null,
+            ]
+        );
+
+        return redirect()->route('my-animes.index')
+            ->with('success', "Anime \"{$anime->title}\" created and added to your list.");
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'anime_id' => [
+                'required',
+                'exists:animes,id',
+                Rule::unique('anime_logs')->where('user_id', $user->id),
+            ],
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'current_episode' => ['required', 'integer', 'min:0'],
+            'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'review_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $validated['user_id'] = $user->id;
+        if ($validated['status'] === 'completed') {
+            $validated['completed_at'] = today();
+        }
+
+        AnimeLog::create($validated);
+
+        return redirect()->route('my-animes.index')
+            ->with('success', 'Anime added to your watchlist.');
+    }
+
+    public function update(Request $request, AnimeLog $animeLog): RedirectResponse
+    {
+        if ($animeLog->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'current_episode' => ['required', 'integer', 'min:0'],
+            'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'review_notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        if ($validated['status'] === 'completed' && ! $animeLog->completed_at) {
+            $validated['completed_at'] = today();
+        } elseif ($validated['status'] !== 'completed') {
+            $validated['completed_at'] = null;
+        }
+
+        $animeLog->update($validated);
+
+        return back()->with('success', 'Watchlist entry updated.');
+    }
+
+    public function increment(Request $request, AnimeLog $animeLog): RedirectResponse
+    {
+        if ($animeLog->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $anime = $animeLog->anime;
+        $nextEp = $animeLog->current_episode + 1;
+
+        if ($anime->total_episodes && $nextEp >= $anime->total_episodes) {
+            $animeLog->update([
+                'current_episode' => $anime->total_episodes,
+                'status' => 'completed',
+                'completed_at' => $animeLog->completed_at ?? today(),
+            ]);
+        } else {
+            $animeLog->update([
+                'current_episode' => $nextEp,
+                'status' => $animeLog->status === 'plan_to_watch' ? 'watching' : $animeLog->status,
+            ]);
+        }
+
+        return back()->with('success', "Updated {$anime->title} progress.");
+    }
+
+    public function destroy(Request $request, AnimeLog $animeLog): RedirectResponse
+    {
+        if ($animeLog->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $animeLog->delete();
+
+        return back()->with('success', 'Anime removed from your watchlist.');
+    }
+}

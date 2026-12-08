@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Anime;
+use App\Models\Comic;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class ShioriListTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_monitor_online_users_and_user_is_blocked(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'user']);
+
+        DB::table('sessions')->insert([
+            'id' => 'sess_1',
+            'user_id' => $user->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'test',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/admin/dashboard')
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('User Activity Monitor')
+            ->assertSee($user->email)
+            ->assertSee('Online');
+    }
+
+    public function test_user_can_add_manual_import_search_and_view_list_for_animes(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        // Manual add
+        $this->actingAs($user)
+            ->post('/my-animes/manual', [
+                'title' => 'Custom Indie Anime',
+                'studio' => 'Studio Custom',
+                'total_episodes' => 12,
+                'status' => 'watching',
+                'current_episode' => 3,
+                'personal_rating' => 9,
+                'review_notes' => 'Great animation',
+            ])
+            ->assertRedirect('/my-animes');
+
+        // Import from API payload with modal fields
+        $this->actingAs($user)
+            ->post('/my-animes/import', [
+                'mal_id' => 11757,
+                'title' => 'Sword Art Online',
+                'total_episodes' => 25,
+                'studio' => 'A-1 Pictures',
+                'status' => 'watching',
+                'current_episode' => 12,
+                'personal_rating' => 8,
+                'review_notes' => 'Aincrad arc is iconic',
+            ])
+            ->assertRedirect('/my-animes');
+
+        $this->assertDatabaseHas('anime_logs', [
+            'user_id' => $user->id,
+            'current_episode' => 12,
+            'personal_rating' => 8,
+            'review_notes' => 'Aincrad arc is iconic',
+        ]);
+
+        // Search in grid view
+        $this->actingAs($user)
+            ->get('/my-animes?q=Sword')
+            ->assertOk()
+            ->assertSee('Sword Art Online')
+            ->assertDontSee('Custom Indie Anime');
+
+        // List view
+        $this->actingAs($user)
+            ->get('/my-animes?view=list')
+            ->assertOk()
+            ->assertSee('Sword Art Online')
+            ->assertSee('Custom Indie Anime');
+    }
+
+    public function test_user_can_add_manual_import_search_and_view_list_for_comics(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        // Manual add
+        $this->actingAs($user)
+            ->post('/my-comics/manual', [
+                'type' => 'Manhwa',
+                'title' => 'My Custom Manhwa',
+                'author' => 'Artist X',
+                'total_chapters' => 50,
+                'status' => 'reading',
+                'current_chapter' => 10,
+                'current_volume' => 1,
+            ])
+            ->assertRedirect('/my-comics');
+
+        // Import from API payload
+        $this->actingAs($user)
+            ->post('/my-comics/import', [
+                'mal_id' => 11,
+                'type' => 'Manga',
+                'title' => 'NARUTO',
+                'total_chapters' => 700,
+                'total_volumes' => 72,
+                'author' => 'Masashi Kishimoto',
+                'status' => 'completed',
+            ])
+            ->assertRedirect('/my-comics');
+
+        // Search + list view
+        $this->actingAs($user)
+            ->get('/my-comics?q=NARUTO&view=list')
+            ->assertOk()
+            ->assertSee('NARUTO')
+            ->assertDontSee('My Custom Manhwa');
+
+        $this->assertDatabaseHas('comics', ['title' => 'My Custom Manhwa']);
+        $this->assertEquals(1, Comic::where('mal_id', 11)->count());
+    }
+}
