@@ -14,8 +14,8 @@ Route::get('/', function () {
             : redirect()->route('my-animes.index');
     }
 
-    return redirect()->route('login');
-});
+    return view('auth.login');
+})->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
