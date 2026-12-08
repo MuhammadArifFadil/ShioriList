@@ -139,7 +139,7 @@ class ShioriListTest extends TestCase
             ->assertOk()
             ->assertSee('Anime Watchlist')
             ->assertSee('Comic Reading List')
-            ->assertSee('Buat Akun Terlebih Dahulu')
+            ->assertSee('Create an Account First')
             ->assertSee('Login')
             ->assertSee('Sign Up');
     }

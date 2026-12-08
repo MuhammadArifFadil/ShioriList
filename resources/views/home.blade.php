@@ -12,7 +12,7 @@
             Welcome to <span class="text-indigo-400">ShioriList</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-400">
-            Personal tracker untuk mencatat progres tontonan <strong class="text-indigo-300">Anime</strong> dan bacaan <strong class="text-emerald-300">Komik</strong> (Manga, Manhwa, Manhua) favoritmu.
+            Your personal tracker to keep up with your favorite <strong class="text-indigo-300">Anime</strong> watchlists and <strong class="text-emerald-300">Comic</strong> (Manga, Manhwa, Manhua) reading lists.
         </p>
     </div>
 
@@ -22,16 +22,16 @@
             <div class="flex items-start gap-3">
                 <span class="text-xl leading-none">⚠️</span>
                 <div>
-                    <p class="text-sm font-semibold text-amber-300">Buat Akun Terlebih Dahulu</p>
+                    <p class="text-sm font-semibold text-amber-300">Create an Account First</p>
                     <p class="text-xs sm:text-sm text-amber-200/80 mt-0.5">
-                        Untuk mulai mencari, menyimpan, dan melacak progres Anime atau Komik kamu, silakan <strong>Sign Up</strong> atau <strong>Login</strong> terlebih dahulu.
+                        To search, save, and track your Anime or Comic progress, please <strong>Sign Up</strong> or <strong>Login</strong> first.
                     </p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('register') }}"
                    class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
-                    Sign Up Sekarang
+                    Sign Up Now
                 </a>
                 <a href="{{ route('login') }}"
                    class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
@@ -57,7 +57,7 @@
                     </span>
                     @auth
                         <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-indigo-300 font-semibold">
-                            {{ $animeCount }} Tersimpan
+                            {{ $animeCount }} Saved
                         </span>
                     @endauth
                 </div>
@@ -67,19 +67,19 @@
                 <div class="space-y-2">
                     <h2 class="text-xl font-bold text-white">Anime Watchlist</h2>
                     <p class="text-sm text-slate-400 leading-relaxed">
-                        Cari judul anime secara online atau tambah manual, pantau episode dengan tombol cepat <code class="text-indigo-300">+1 Ep</code>, beri rating 1–10, dan filter status (Watching, Completed, Plan to Watch, Dropped).
+                        Search anime titles online or add manually, track episodes with the quick <code class="text-indigo-300">+1 Ep</code> button, rate 1–10, and filter by status (Watching, Completed, Plan to Watch, Dropped).
                     </p>
                 </div>
 
                 @auth
                     <a href="{{ route('my-animes.index') }}"
                        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-center text-sm font-semibold text-white transition">
-                        Buka My Animes &rarr;
+                        Open My Animes &rarr;
                     </a>
                 @else
                     <a href="{{ route('login') }}"
                        class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-center text-sm font-semibold text-white transition">
-                        Login untuk Kelola Anime &rarr;
+                        Login to Track Anime &rarr;
                     </a>
                 @endauth
             </div>
@@ -95,11 +95,11 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
                 <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between">
                     <span class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-bold uppercase tracking-wider">
-                        📚 Komik
+                        📚 Comic
                     </span>
                     @auth
                         <span class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs text-emerald-300 font-semibold">
-                            {{ $comicCount }} Tersimpan
+                            {{ $comicCount }} Saved
                         </span>
                     @endauth
                 </div>
@@ -109,19 +109,19 @@
                 <div class="space-y-2">
                     <h2 class="text-xl font-bold text-white">Comic Reading List</h2>
                     <p class="text-sm text-slate-400 leading-relaxed">
-                        Kelola bacaan Manga, Manhwa, Manhua, hingga Novel. Lacak chapter &amp; volume terakhir dengan tombol cepat <code class="text-emerald-300">+1 Ch</code>, catatan review, dan pencarian daftar bacaan.
+                        Manage your Manga, Manhwa, Manhua, and Novel reading lists. Track chapters &amp; volumes with the quick <code class="text-emerald-300">+1 Ch</code> button, review notes, and list search.
                     </p>
                 </div>
 
                 @auth
                     <a href="{{ route('my-comics.index') }}"
                        class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-center text-sm font-semibold text-white transition">
-                        Buka My Comics &rarr;
+                        Open My Comics &rarr;
                     </a>
                 @else
                     <a href="{{ route('login') }}"
                        class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-center text-sm font-semibold text-white transition">
-                        Login untuk Kelola Komik &rarr;
+                        Login to Track Comics &rarr;
                     </a>
                 @endauth
             </div>

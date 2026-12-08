@@ -27,13 +27,13 @@ class AuthController extends Controller
 
         if (! $user) {
             return back()->withErrors([
-                'email' => 'Email / Gmail tidak terdaftar. Silakan periksa kembali atau daftar akun baru.',
+                'email' => 'This email address is not registered. Please check your email or sign up for a new account.',
             ])->onlyInput('email');
         }
 
         if (! Hash::check($credentials['password'], $user->password)) {
             return back()->withErrors([
-                'password' => 'Password yang Anda masukkan salah. Silakan coba lagi.',
+                'password' => 'Incorrect password. Please try again.',
             ])->onlyInput('email');
         }
 
