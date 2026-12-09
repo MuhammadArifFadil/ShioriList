@@ -50,11 +50,8 @@ class ComicLogController extends Controller
 
         $existingComicIds = $allLogs->pluck('comic_id')->all();
         $existingMalIds = Comic::whereIn('id', $existingComicIds)->pluck('mal_id')->all();
-        $availableComics = Comic::whereNotIn('id', $existingComicIds)
-            ->orderBy('title')
-            ->get();
 
-        return view('user.comics.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'availableComics', 'existingMalIds'));
+        return view('user.comics.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'existingMalIds'));
     }
 
     public function searchApi(Request $request, JikanService $jikan): JsonResponse

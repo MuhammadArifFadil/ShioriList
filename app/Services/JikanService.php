@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class JikanService
@@ -12,29 +13,36 @@ class JikanService
 
     public function searchAnime(string $query, int $limit = 8): array
     {
-        $jikanResults = $this->fetchFromJikan('/anime', $query, $limit, fn (array $item) => $this->mapAnime($item));
-        if (! empty($jikanResults)) {
-            return $jikanResults;
-        }
+        $cacheKey = 'shiori_search_anime_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
 
-        return $this->searchAniListAnime($query, $limit);
+        return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($query, $limit) {
+            $anilistResults = $this->searchAniListAnime($query, $limit);
+            if (! empty($anilistResults)) {
+                return $anilistResults;
+            }
+
+            return $this->fetchFromJikan('/anime', $query, $limit, fn (array $item) => $this->mapAnime($item));
+        });
     }
 
     public function searchComic(string $query, int $limit = 8): array
     {
-        $jikanResults = $this->fetchFromJikan('/manga', $query, $limit, fn (array $item) => $this->mapComic($item));
-        if (! empty($jikanResults)) {
-            return $jikanResults;
-        }
+        $cacheKey = 'shiori_search_comic_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
 
-        return $this->searchAniListComic($query, $limit);
+        return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($query, $limit) {
+            $anilistResults = $this->searchAniListComic($query, $limit);
+            if (! empty($anilistResults)) {
+                return $anilistResults;
+            }
+
+            return $this->fetchFromJikan('/manga', $query, $limit, fn (array $item) => $this->mapComic($item));
+        });
     }
 
     private function fetchFromJikan(string $endpoint, string $query, int $limit, callable $mapper): array
     {
-        $client = Http::timeout(6)
-            ->connectTimeout(4)
-            ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]]);
+        $client = Http::timeout(5)
+            ->connectTimeout(3);
 
         if (app()->isLocal()) {
             $client = $client->withoutVerifying();
