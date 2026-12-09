@@ -23,7 +23,12 @@
         </div>
 
         <div>
-            <label for="password" class="block text-sm font-medium text-slate-300 mb-1">Password</label>
+            <div class="flex items-center justify-between mb-1">
+                <label for="password" class="block text-sm font-medium text-slate-300">Password</label>
+                <a href="{{ route('password.request') }}" class="text-xs text-indigo-400 hover:underline font-medium">
+                    Forgot Password?
+                </a>
+            </div>
             <input id="password" name="password" type="password" required
                    class="w-full rounded-lg bg-slate-950 border px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none {{ $errors->has('password') ? 'border-rose-500 focus:border-rose-400' : 'border-slate-700 focus:border-indigo-500' }}">
             @error('password')

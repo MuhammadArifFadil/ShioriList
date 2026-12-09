@@ -35,7 +35,9 @@ class ShioriListTest extends TestCase
             ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('User Activity Monitor')
-            ->assertSee($user->email)
+            ->assertDontSee($user->email)
+            ->assertDontSee('127.0.0.1')
+            ->assertSee('sha256:')
             ->assertSee('Online');
     }
 
@@ -189,5 +191,40 @@ class ShioriListTest extends TestCase
             ->assertSee('Latest: Sousou no Frieren')
             ->assertSee('https://example.com/onepiece.jpg')
             ->assertSee('Latest: One Piece');
+    }
+
+    public function test_user_can_request_and_reset_forgotten_password(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'resetme@example.com',
+            'password' => bcrypt('OldPassword123!'),
+        ]);
+
+        $this->get('/forgot-password')->assertOk()->assertSee('Forgot Password');
+
+        $this->post('/forgot-password', ['email' => 'resetme@example.com'])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'email' => $user->email_hash,
+        ]);
+
+        // Set known token and test password reset
+        $plainToken = 'test-reset-token-123';
+        DB::table('password_reset_tokens')
+            ->where('email', $user->email_hash)
+            ->update(['token' => bcrypt($plainToken)]);
+
+        $this->post('/reset-password', [
+            'token' => $plainToken,
+            'email' => 'resetme@example.com',
+            'password' => 'NewPassword123!',
+            'password_confirmation' => 'NewPassword123!',
+        ])->assertRedirect('/login');
+
+        $this->post('/login', [
+            'email' => 'resetme@example.com',
+            'password' => 'NewPassword123!',
+        ])->assertRedirect('/');
     }
 }

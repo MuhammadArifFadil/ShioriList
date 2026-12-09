@@ -14,6 +14,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'email_hash',
         'password',
         'role',
     ];
@@ -21,14 +22,36 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'email',
+        'email_hash',
     ];
 
     protected function casts(): array
     {
         return [
+            'email' => 'encrypted',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->isDirty('email') && filled($user->email)) {
+                $user->email_hash = self::hashEmail($user->email);
+            }
+        });
+    }
+
+    public static function hashEmail(string $email): string
+    {
+        return hash_hmac('sha256', mb_strtolower(trim($email)), (string) config('app.key'));
+    }
+
+    public static function findByEmail(string $email): ?self
+    {
+        return self::where('email_hash', self::hashEmail($email))->first();
     }
 
     public function isAdmin(): bool

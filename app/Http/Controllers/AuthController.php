@@ -23,7 +23,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
+        $user = User::findByEmail($credentials['email']);
 
         if (! $user) {
             return back()->withErrors([
@@ -52,7 +52,17 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (User::findByEmail((string) $value)) {
+                        $fail('The email has already been taken.');
+                    }
+                },
+            ],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

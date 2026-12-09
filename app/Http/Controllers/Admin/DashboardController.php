@@ -46,7 +46,19 @@ class DashboardController extends Controller
                 $user->last_active_human = $last
                     ? Carbon::createFromTimestamp($last->last_active_at)->diffForHumans()
                     : 'Never';
-                $user->ip_address = $online->ip_address ?? '-';
+
+                $rawEmailHash = $user->email_hash ?: User::hashEmail((string) $user->email);
+                $user->email_hash_preview = substr($rawEmailHash, 0, 12) . '...';
+
+                $sessionIp = $online->ip_address ?? null;
+                if ($sessionIp) {
+                    $hashedIp = filter_var($sessionIp, FILTER_VALIDATE_IP)
+                        ? hash_hmac('sha256', $sessionIp, (string) config('app.key'))
+                        : $sessionIp;
+                    $user->ip_hash_preview = substr($hashedIp, 0, 12) . '...';
+                } else {
+                    $user->ip_hash_preview = '-';
+                }
 
                 return $user;
             });

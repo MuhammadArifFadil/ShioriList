@@ -15,9 +15,10 @@ class DatabaseSeeder extends Seeder
 
         if ($adminEmail && $adminPassword) {
             User::updateOrCreate(
-                ['email' => $adminEmail],
+                ['email_hash' => User::hashEmail($adminEmail)],
                 [
                     'name' => env('ADMIN_NAME', 'Administrator'),
+                    'email' => $adminEmail,
                     'password' => Hash::make($adminPassword),
                     'role' => 'admin',
                 ]

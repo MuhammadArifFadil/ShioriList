@@ -62,7 +62,7 @@
                         <th class="px-6 py-3">Anime Logs</th>
                         <th class="px-6 py-3">Comic Logs</th>
                         <th class="px-6 py-3">Last Active</th>
-                        <th class="px-6 py-3">IP Address</th>
+                        <th class="px-6 py-3">IP Hash</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800">
@@ -81,7 +81,7 @@
                             </td>
                             <td class="px-6 py-3.5">
                                 <p class="font-medium text-slate-100">{{ $u->name }}</p>
-                                <p class="text-xs text-slate-400">{{ $u->email }}</p>
+                                <p class="text-xs text-slate-400 font-mono" title="SHA-256 Protected Email Hash">sha256:{{ $u->email_hash_preview }}</p>
                             </td>
                             <td class="px-6 py-3.5">
                                 <span class="px-2 py-0.5 rounded text-xs font-semibold uppercase {{ $u->isAdmin() ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300' }}">
@@ -91,7 +91,7 @@
                             <td class="px-6 py-3.5 text-slate-300">{{ $u->anime_logs_count }}</td>
                             <td class="px-6 py-3.5 text-slate-300">{{ $u->comic_logs_count }}</td>
                             <td class="px-6 py-3.5 text-slate-400">{{ $u->last_active_human }}</td>
-                            <td class="px-6 py-3.5 text-slate-400 font-mono text-xs">{{ $u->ip_address }}</td>
+                            <td class="px-6 py-3.5 text-slate-400 font-mono text-xs" title="SHA-256 Protected IP Hash">{{ $u->ip_hash_preview !== '-' ? 'sha256:' . $u->ip_hash_preview : '-' }}</td>
                         </tr>
                     @empty
                         <tr>
