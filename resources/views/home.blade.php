@@ -45,13 +45,24 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
         <!-- Left Box: Anime -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
-            <div class="relative h-48 sm:h-64 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden">
-                <img src="{{ $latestAnime?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg' }}"
-                     alt="{{ $latestAnime?->title ?? 'Solo Leveling Anime' }}"
-                     onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
-                     class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
-                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2">
+            <div class="relative h-56 sm:h-72 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden flex items-center justify-center">
+                @if($latestAnime)
+                    <img src="{{ $latestAnime->image_url }}"
+                         alt=""
+                         aria-hidden="true"
+                         class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45">
+                    <img src="{{ $latestAnime->image_url }}"
+                         alt="{{ $latestAnime->title }}"
+                         onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
+                         class="relative z-10 h-full w-auto max-w-full object-contain pt-3 pb-12 px-4 drop-shadow-2xl group-hover:scale-105 transition duration-500">
+                @else
+                    <img src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg"
+                         alt="Solo Leveling Anime"
+                         onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
+                         class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
+                @endif
+                <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent"></div>
+                <div class="absolute z-20 bottom-3 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="px-3 py-1 rounded-full bg-indigo-600/90 text-white text-xs font-bold uppercase tracking-wider shrink-0">
                             🎬 Anime
@@ -94,13 +105,24 @@
 
         <!-- Right Box: Comic -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
-            <div class="relative h-48 sm:h-64 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden">
-                <img src="{{ $latestComic?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg' }}"
-                     alt="{{ $latestComic?->title ?? 'Gintama Comic' }}"
-                     onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"
-                     class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
-                <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2">
+            <div class="relative h-56 sm:h-72 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden flex items-center justify-center">
+                @if($latestComic)
+                    <img src="{{ $latestComic->image_url }}"
+                         alt=""
+                         aria-hidden="true"
+                         class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45">
+                    <img src="{{ $latestComic->image_url }}"
+                         alt="{{ $latestComic->title }}"
+                         onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"
+                         class="relative z-10 h-full w-auto max-w-full object-contain pt-3 pb-12 px-4 drop-shadow-2xl group-hover:scale-105 transition duration-500">
+                @else
+                    <img src="https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg"
+                         alt="Gintama Comic"
+                         onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"
+                         class="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition duration-500">
+                @endif
+                <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent"></div>
+                <div class="absolute z-20 bottom-3 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-bold uppercase tracking-wider shrink-0">
                             📚 Comic
