@@ -47,11 +47,12 @@ class AnimeLogController extends Controller
             ->withQueryString();
 
         $existingAnimeIds = $allLogs->pluck('anime_id')->all();
+        $existingMalIds = Anime::whereIn('id', $existingAnimeIds)->pluck('mal_id')->all();
         $availableAnimes = Anime::whereNotIn('id', $existingAnimeIds)
             ->orderBy('title')
             ->get();
 
-        return view('user.animes.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'availableAnimes'));
+        return view('user.animes.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'availableAnimes', 'existingMalIds'));
     }
 
     public function searchApi(Request $request, JikanService $jikan): JsonResponse

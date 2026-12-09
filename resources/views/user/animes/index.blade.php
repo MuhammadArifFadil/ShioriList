@@ -9,6 +9,7 @@
     loadingApi: false,
     apiSearched: false,
     apiError: '',
+    existingMalIds: @json($existingMalIds),
     showImportModal: false,
     showManualModal: false,
     showEditModal: false,
@@ -16,6 +17,24 @@
     manualForm: { status: 'watching', total_episodes: '', current_episode: 0 },
     editAction: '',
     editForm: { status: 'watching', total_episodes: '', current_episode: 0, personal_rating: '', review_notes: '', title: '' },
+    init() {
+        try {
+            const saved = sessionStorage.getItem('shiori_anime_api_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                this.apiQuery = parsed.query || '';
+                this.apiResults = Array.isArray(parsed.results) ? parsed.results : [];
+                this.apiSearched = this.apiResults.length > 0;
+            }
+        } catch (e) {}
+    },
+    clearApiSearch() {
+        this.apiQuery = '';
+        this.apiResults = [];
+        this.apiSearched = false;
+        this.apiError = '';
+        sessionStorage.removeItem('shiori_anime_api_state');
+    },
     syncProgress(form) {
         if (form.status === 'completed' && form.total_episodes) {
             form.current_episode = form.total_episodes;
@@ -50,6 +69,10 @@
             const json = await res.json();
             this.apiResults = json.data || [];
             this.apiSearched = true;
+            sessionStorage.setItem('shiori_anime_api_state', JSON.stringify({
+                query: this.apiQuery,
+                results: this.apiResults
+            }));
         } catch (e) {
             this.apiError = 'Failed to fetch from API (' + e.message + ').';
         } finally {
@@ -94,11 +117,17 @@
         <form @submit.prevent="searchApi" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
             <input type="text" x-model="apiQuery" placeholder="Search anime to add (e.g. Sword Art Online, Frieren)..."
                    class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
-            <button type="submit" :disabled="loadingApi"
-                    class="w-full sm:w-auto px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-semibold text-white transition shrink-0">
-                <span x-show="!loadingApi">Search Online</span>
-                <span x-show="loadingApi" x-cloak>Searching...</span>
-            </button>
+            <div class="flex gap-2 shrink-0">
+                <button type="submit" :disabled="loadingApi"
+                        class="flex-1 sm:flex-initial px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-semibold text-white transition">
+                    <span x-show="!loadingApi">Search Online</span>
+                    <span x-show="loadingApi" x-cloak>Searching...</span>
+                </button>
+                <button type="button" x-show="apiResults.length > 0 || apiSearched" x-cloak @click="clearApiSearch()"
+                        class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-300 transition">
+                    ✕ Close
+                </button>
+            </div>
         </form>
 
         <p x-show="apiError" x-text="apiError" x-cloak class="text-sm text-rose-400"></p>
@@ -108,7 +137,11 @@
 
         <div x-show="apiResults.length > 0" x-cloak class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
             <template x-for="item in apiResults" :key="item.mal_id">
-                <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col relative">
+                    <span x-show="existingMalIds.includes(Number(item.mal_id))" x-cloak
+                          class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold shadow">
+                        ✓ Added
+                    </span>
                     <img :src="item.image_url || 'https://via.placeholder.com/300x400?text=No+Image'" :alt="item.title"
                          class="h-44 w-full object-cover">
                     <div class="p-3 flex-1 flex flex-col justify-between gap-3">
@@ -120,8 +153,9 @@
                             </p>
                         </div>
                         <button type="button" @click="openImportModal(item)"
-                                class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
-                            + Add to My List
+                                :class="existingMalIds.includes(Number(item.mal_id)) ? 'bg-slate-800 hover:bg-slate-700 text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'"
+                                class="w-full py-1.5 rounded-lg text-xs font-semibold transition">
+                            <span x-text="existingMalIds.includes(Number(item.mal_id)) ? 'Update in My List' : '+ Add to My List'"></span>
                         </button>
                     </div>
                 </div>
