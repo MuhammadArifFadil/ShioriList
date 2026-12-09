@@ -304,6 +304,7 @@
                     <div class="flex gap-4 p-4">
                         <img src="{{ $log->comic->image_url ?? 'https://via.placeholder.com/120x170?text=Comic' }}"
                              alt="{{ $log->comic->title }}"
+                             loading="lazy"
                              class="w-24 h-36 object-cover rounded-xl shrink-0 bg-slate-800">
                         <div class="flex-1 min-w-0 flex flex-col justify-between">
                             <div>
@@ -371,6 +372,8 @@
             @endforelse
         </div>
     @endif
+
+    {{ $logs->onEachSide(1)->links('vendor.pagination.shiori', ['accent' => 'emerald']) }}
 
     <!-- Add Comic Modal (from API Search) -->
     <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">

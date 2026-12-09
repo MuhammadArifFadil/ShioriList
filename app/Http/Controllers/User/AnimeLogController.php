@@ -43,7 +43,8 @@ class AnimeLogController extends Controller
                 });
             })
             ->latest('updated_at')
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
 
         $existingAnimeIds = $allLogs->pluck('anime_id')->all();
         $availableAnimes = Anime::whereNotIn('id', $existingAnimeIds)

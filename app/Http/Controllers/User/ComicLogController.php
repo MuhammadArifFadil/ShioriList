@@ -45,7 +45,8 @@ class ComicLogController extends Controller
                 });
             })
             ->latest('updated_at')
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
 
         $existingComicIds = $allLogs->pluck('comic_id')->all();
         $availableComics = Comic::whereNotIn('id', $existingComicIds)
