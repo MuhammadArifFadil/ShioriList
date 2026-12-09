@@ -147,6 +147,11 @@ class AnimeLogController extends Controller
             ]
         );
 
+        $currentEpisode = $validated['current_episode'];
+        if ($validated['status'] === 'completed' && $currentEpisode === 0 && $anime->total_episodes) {
+            $currentEpisode = $anime->total_episodes;
+        }
+
         AnimeLog::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
@@ -154,7 +159,7 @@ class AnimeLogController extends Controller
             ],
             [
                 'status' => $validated['status'],
-                'current_episode' => $validated['current_episode'],
+                'current_episode' => $currentEpisode,
                 'personal_rating' => $validated['personal_rating'] ?? null,
                 'review_notes' => $validated['review_notes'] ?? null,
                 'completed_at' => $validated['status'] === 'completed' ? today() : null,
@@ -205,9 +210,14 @@ class AnimeLogController extends Controller
             'review_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        if ($validated['status'] === 'completed' && ! $animeLog->completed_at) {
-            $validated['completed_at'] = today();
-        } elseif ($validated['status'] !== 'completed') {
+        if ($validated['status'] === 'completed') {
+            if ($validated['current_episode'] === 0 && $animeLog->anime?->total_episodes) {
+                $validated['current_episode'] = $animeLog->anime->total_episodes;
+            }
+            if (! $animeLog->completed_at) {
+                $validated['completed_at'] = today();
+            }
+        } else {
             $validated['completed_at'] = null;
         }
 

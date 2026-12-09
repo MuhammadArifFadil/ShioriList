@@ -13,8 +13,16 @@
     showManualModal: false,
     showEditModal: false,
     importForm: { mal_id: '', title: '', image_url: '', total_episodes: '', studio: '', score_mal: '', synopsis: '', status: 'watching', current_episode: 0, personal_rating: '', review_notes: '' },
+    manualForm: { status: 'watching', total_episodes: '', current_episode: 0 },
     editAction: '',
-    editForm: { status: 'watching', current_episode: 0, personal_rating: '', review_notes: '', title: '' },
+    editForm: { status: 'watching', total_episodes: '', current_episode: 0, personal_rating: '', review_notes: '', title: '' },
+    syncProgress(form) {
+        if (form.status === 'completed' && form.total_episodes) {
+            form.current_episode = form.total_episodes;
+        } else if (form.status === 'plan_to_watch') {
+            form.current_episode = 0;
+        }
+    },
     openImportModal(item) {
         this.importForm = {
             mal_id: item.mal_id,
@@ -52,6 +60,7 @@
         this.editAction = `/my-animes/${log.id}`;
         this.editForm = {
             title: log.anime.title,
+            total_episodes: log.anime.total_episodes ?? '',
             status: log.status,
             current_episode: log.current_episode,
             personal_rating: log.personal_rating ?? '',
@@ -69,24 +78,24 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <button @click="showManualModal = true"
-                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
+                    class="w-full sm:w-auto px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
                 + Add Manual
             </button>
         </div>
     </div>
 
     <!-- Online API Search & Import Widget -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
             <h2 class="text-sm font-semibold text-indigo-400">Find &amp; Add Anime Online (Jikan / AniList)</h2>
             <span class="text-xs text-slate-500">Search any anime and add it straight to your watchlist</span>
         </div>
 
-        <form @submit.prevent="searchApi" class="flex gap-3">
-            <input type="text" x-model="apiQuery" placeholder="Search anime to add (e.g. Sword Art Online, Frieren, Bleach)..."
-                   class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+        <form @submit.prevent="searchApi" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <input type="text" x-model="apiQuery" placeholder="Search anime to add (e.g. Sword Art Online, Frieren)..."
+                   class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
             <button type="submit" :disabled="loadingApi"
-                    class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-semibold text-white transition">
+                    class="w-full sm:w-auto px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-semibold text-white transition shrink-0">
                 <span x-show="!loadingApi">Search Online</span>
                 <span x-show="loadingApi" x-cloak>Searching...</span>
             </button>
@@ -123,34 +132,36 @@
     <!-- Search My List + Status Filter Tabs + View Switcher -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <form method="GET" action="{{ route('my-animes.index') }}" class="flex flex-1 gap-2">
+            <form method="GET" action="{{ route('my-animes.index') }}" class="flex flex-col sm:flex-row flex-1 gap-2">
                 @if($status)
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
                 <input type="hidden" name="view" value="{{ $viewMode }}">
                 <input type="text" name="q" value="{{ $q }}"
                        placeholder="Search my watchlist (title, studio, notes)..."
-                       class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
-                <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
-                    Search
-                </button>
-                @if($q !== '')
-                    <a href="{{ route('my-animes.index', array_filter(['status' => $status, 'view' => $viewMode])) }}"
-                       class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 flex items-center">
-                        Reset
-                    </a>
-                @endif
+                       class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+                <div class="flex gap-2">
+                    <button type="submit"
+                            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                        Search
+                    </button>
+                    @if($q !== '')
+                        <a href="{{ route('my-animes.index', array_filter(['status' => $status, 'view' => $viewMode])) }}"
+                           class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 flex items-center justify-center">
+                            Reset
+                        </a>
+                    @endif
+                </div>
             </form>
 
             <!-- Grid / List View Switcher -->
-            <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 self-start md:self-auto">
+            <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 w-full sm:w-auto">
                 <a href="{{ route('my-animes.index', array_filter(['status' => $status, 'q' => $q, 'view' => 'grid'])) }}"
-                   class="px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white' }}">
+                   class="text-center px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white' }}">
                     Grid
                 </a>
                 <a href="{{ route('my-animes.index', array_filter(['status' => $status, 'q' => $q, 'view' => 'list'])) }}"
-                   class="px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white' }}">
+                   class="text-center px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white' }}">
                     List
                 </a>
             </div>
@@ -346,8 +357,8 @@
     @endif
 
     <!-- Add Anime Modal (from API Search) -->
-    <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showImportModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4">
+    <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showImportModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
                 <h2 class="text-lg font-bold text-white">Add Anime to Watchlist</h2>
                 <p class="text-sm font-semibold text-indigo-400 mt-1" x-text="importForm.title"></p>
@@ -362,10 +373,11 @@
                 <input type="hidden" name="studio" :value="importForm.studio">
                 <input type="hidden" name="score_mal" :value="importForm.score_mal">
                 <input type="hidden" name="synopsis" :value="importForm.synopsis">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" x-model="importForm.status" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                        <select name="status" x-model="importForm.status" @change="syncProgress(importForm)"
+                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="watching">Watching</option>
                             <option value="plan_to_watch">Plan to Watch</option>
                             <option value="completed">Completed</option>
@@ -397,8 +409,8 @@
     </div>
 
     <!-- Add Manual Anime Modal -->
-    <div x-show="showManualModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showManualModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div x-show="showManualModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showManualModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h2 class="text-lg font-bold text-white">Add Custom / Manual Anime</h2>
             <form method="POST" action="{{ route('my-animes.manual') }}" class="space-y-4">
                 @csrf
@@ -407,7 +419,7 @@
                     <input type="text" name="title" required placeholder="e.g. Solo Leveling Season 2"
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Studio</label>
                         <input type="text" name="studio" placeholder="e.g. A-1 Pictures"
@@ -415,7 +427,7 @@
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Total Episodes</label>
-                        <input type="number" name="total_episodes" min="1" placeholder="12"
+                        <input type="number" name="total_episodes" x-model="manualForm.total_episodes" @input="syncProgress(manualForm)" min="1" placeholder="12"
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                 </div>
@@ -424,10 +436,11 @@
                     <input type="url" name="image_url" placeholder="https://..."
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                        <select name="status" x-model="manualForm.status" @change="syncProgress(manualForm)"
+                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="watching">Watching</option>
                             <option value="plan_to_watch">Plan to Watch</option>
                             <option value="completed">Completed</option>
@@ -436,7 +449,7 @@
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Current Ep</label>
-                        <input type="number" name="current_episode" value="0" min="0" required
+                        <input type="number" name="current_episode" x-model="manualForm.current_episode" min="0" required
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                     <div>
@@ -459,16 +472,19 @@
     </div>
 
     <!-- Edit Modal -->
-    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h2 class="text-lg font-bold text-white" x-text="'Edit: ' + editForm.title"></h2>
+    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div>
+                <h2 class="text-lg font-bold text-white" x-text="'Edit: ' + editForm.title"></h2>
+                <p x-show="editForm.total_episodes" class="text-xs text-slate-400 mt-0.5" x-text="'Total: ' + editForm.total_episodes + ' eps'"></p>
+            </div>
             <form method="POST" :action="editAction" class="space-y-4">
                 @csrf
                 @method('PUT')
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" x-model="editForm.status"
+                        <select name="status" x-model="editForm.status" @change="syncProgress(editForm)"
                                 class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="watching">Watching</option>
                             <option value="plan_to_watch">Plan to Watch</option>

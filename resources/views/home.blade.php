@@ -3,12 +3,12 @@
 @section('title', 'Home')
 
 @section('content')
-<div class="space-y-8">
+<div class="space-y-6 sm:space-y-8">
     <!-- Hero Header -->
-    <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
+    <div class="text-center max-w-2xl mx-auto space-y-2 sm:space-y-3 pt-1 sm:pt-2">
         <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
-             class="h-40 w-40 sm:h-48 sm:w-48 mx-auto object-contain">
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+             class="h-28 w-28 sm:h-44 sm:w-44 mx-auto object-contain">
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
             Welcome to <span class="text-indigo-400">ShioriList</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-400">
@@ -42,10 +42,10 @@
     @endguest
 
     <!-- Two Main Boxes: Left = Anime, Right = Comic -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
         <!-- Left Box: Anime -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
-            <div class="relative h-64 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden">
+            <div class="relative h-48 sm:h-64 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden">
                 <img src="{{ $latestAnime?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg' }}"
                      alt="{{ $latestAnime?->title ?? 'Solo Leveling Anime' }}"
                      onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png';"
@@ -94,7 +94,7 @@
 
         <!-- Right Box: Comic -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
-            <div class="relative h-64 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden">
+            <div class="relative h-48 sm:h-64 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden">
                 <img src="{{ $latestComic?->image_url ?? 'https://s4.anilist.co/file/anilistcdn/media/manga/banner/30044-3Q6rPDp3ZBIZ.jpg' }}"
                      alt="{{ $latestComic?->title ?? 'Gintama Comic' }}"
                      onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30044-vPmoz3vTPvZs.jpg';"

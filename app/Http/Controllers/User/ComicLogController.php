@@ -163,6 +163,17 @@ class ComicLogController extends Controller
             ]
         );
 
+        $currentChapter = $validated['current_chapter'];
+        $currentVolume = $validated['current_volume'];
+        if ($validated['status'] === 'completed') {
+            if ($currentChapter === 0 && $comic->total_chapters) {
+                $currentChapter = $comic->total_chapters;
+            }
+            if ($currentVolume === 0 && $comic->total_volumes) {
+                $currentVolume = $comic->total_volumes;
+            }
+        }
+
         ComicLog::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
@@ -170,8 +181,8 @@ class ComicLogController extends Controller
             ],
             [
                 'status' => $validated['status'],
-                'current_chapter' => $validated['current_chapter'],
-                'current_volume' => $validated['current_volume'],
+                'current_chapter' => $currentChapter,
+                'current_volume' => $currentVolume,
                 'personal_rating' => $validated['personal_rating'] ?? null,
                 'review_notes' => $validated['review_notes'] ?? null,
                 'completed_at' => $validated['status'] === 'completed' ? today() : null,
@@ -224,9 +235,17 @@ class ComicLogController extends Controller
             'review_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        if ($validated['status'] === 'completed' && ! $comicLog->completed_at) {
-            $validated['completed_at'] = today();
-        } elseif ($validated['status'] !== 'completed') {
+        if ($validated['status'] === 'completed') {
+            if ($validated['current_chapter'] === 0 && $comicLog->comic?->total_chapters) {
+                $validated['current_chapter'] = $comicLog->comic->total_chapters;
+            }
+            if ($validated['current_volume'] === 0 && $comicLog->comic?->total_volumes) {
+                $validated['current_volume'] = $comicLog->comic->total_volumes;
+            }
+            if (! $comicLog->completed_at) {
+                $validated['completed_at'] = today();
+            }
+        } else {
             $validated['completed_at'] = null;
         }
 

@@ -13,8 +13,18 @@
     showManualModal: false,
     showEditModal: false,
     importForm: { mal_id: '', type: 'Manga', title: '', image_url: '', total_chapters: '', total_volumes: '', author: '', score_mal: '', synopsis: '', status: 'reading', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '' },
+    manualForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0 },
     editAction: '',
-    editForm: { status: 'reading', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '', title: '' },
+    editForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '', title: '' },
+    syncProgress(form) {
+        if (form.status === 'completed') {
+            if (form.total_chapters) form.current_chapter = form.total_chapters;
+            if (form.total_volumes) form.current_volume = form.total_volumes;
+        } else if (form.status === 'plan_to_read') {
+            form.current_chapter = 0;
+            form.current_volume = 0;
+        }
+    },
     openImportModal(item) {
         this.importForm = {
             mal_id: item.mal_id,
@@ -55,6 +65,8 @@
         this.editAction = `/my-comics/${log.id}`;
         this.editForm = {
             title: log.comic.title,
+            total_chapters: log.comic.total_chapters ?? '',
+            total_volumes: log.comic.total_volumes ?? '',
             status: log.status,
             current_chapter: log.current_chapter,
             current_volume: log.current_volume,
@@ -73,24 +85,24 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <button @click="showManualModal = true"
-                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">
+                    class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">
                 + Add Manual
             </button>
         </div>
     </div>
 
     <!-- Online API Search & Import Widget -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
             <h2 class="text-sm font-semibold text-emerald-400">Find &amp; Add Comic Online (Jikan / AniList)</h2>
             <span class="text-xs text-slate-500">Search Manga, Manhwa, Manhua, or Novel and add directly to your list</span>
         </div>
 
-        <form @submit.prevent="searchApi" class="flex gap-3">
-            <input type="text" x-model="apiQuery" placeholder="Search comic to add (e.g. Naruto, Solo Leveling, Wind Breaker)..."
-                   class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
+        <form @submit.prevent="searchApi" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <input type="text" x-model="apiQuery" placeholder="Search comic to add (e.g. Naruto, Solo Leveling)..."
+                   class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
             <button type="submit" :disabled="loadingApi"
-                    class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-sm font-semibold text-white transition">
+                    class="w-full sm:w-auto px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-sm font-semibold text-white transition shrink-0">
                 <span x-show="!loadingApi">Search Online</span>
                 <span x-show="loadingApi" x-cloak>Searching...</span>
             </button>
@@ -125,34 +137,36 @@
     <!-- Search My List + Status Filter Tabs + View Switcher -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <form method="GET" action="{{ route('my-comics.index') }}" class="flex flex-1 gap-2">
+            <form method="GET" action="{{ route('my-comics.index') }}" class="flex flex-col sm:flex-row flex-1 gap-2">
                 @if($status)
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
                 <input type="hidden" name="view" value="{{ $viewMode }}">
                 <input type="text" name="q" value="{{ $q }}"
                        placeholder="Search my reading list (title, author, type, notes)..."
-                       class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
-                <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
-                    Search
-                </button>
-                @if($q !== '')
-                    <a href="{{ route('my-comics.index', array_filter(['status' => $status, 'view' => $viewMode])) }}"
-                       class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 flex items-center">
-                        Reset
-                    </a>
-                @endif
+                       class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
+                <div class="flex gap-2">
+                    <button type="submit"
+                            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                        Search
+                    </button>
+                    @if($q !== '')
+                        <a href="{{ route('my-comics.index', array_filter(['status' => $status, 'view' => $viewMode])) }}"
+                           class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 flex items-center justify-center">
+                            Reset
+                        </a>
+                    @endif
+                </div>
             </form>
 
             <!-- Grid / List View Switcher -->
-            <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 self-start md:self-auto">
+            <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 w-full sm:w-auto">
                 <a href="{{ route('my-comics.index', array_filter(['status' => $status, 'q' => $q, 'view' => 'grid'])) }}"
-                   class="px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grid' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white' }}">
+                   class="text-center px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grid' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white' }}">
                     Grid
                 </a>
                 <a href="{{ route('my-comics.index', array_filter(['status' => $status, 'q' => $q, 'view' => 'list'])) }}"
-                   class="px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'list' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white' }}">
+                   class="text-center px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'list' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white' }}">
                     List
                 </a>
             </div>
@@ -359,8 +373,8 @@
     @endif
 
     <!-- Add Comic Modal (from API Search) -->
-    <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showImportModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4">
+    <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showImportModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
                 <h2 class="text-lg font-bold text-white">Add Comic to Reading List</h2>
                 <p class="text-sm font-semibold text-emerald-400 mt-1" x-text="'[' + importForm.type + '] ' + importForm.title"></p>
@@ -377,10 +391,11 @@
                 <input type="hidden" name="author" :value="importForm.author">
                 <input type="hidden" name="score_mal" :value="importForm.score_mal">
                 <input type="hidden" name="synopsis" :value="importForm.synopsis">
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" x-model="importForm.status" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                        <select name="status" x-model="importForm.status" @change="syncProgress(importForm)"
+                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="reading">Reading</option>
                             <option value="plan_to_read">Plan to Read</option>
                             <option value="completed">Completed</option>
@@ -417,13 +432,13 @@
     </div>
 
     <!-- Add Manual Comic Modal -->
-    <div x-show="showManualModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showManualModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div x-show="showManualModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showManualModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h2 class="text-lg font-bold text-white">Add Custom / Manual Comic</h2>
             <form method="POST" action="{{ route('my-comics.manual') }}" class="space-y-4">
                 @csrf
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="col-span-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
                         <label class="block text-xs text-slate-400 mb-1">Title *</label>
                         <input type="text" name="title" required placeholder="e.g. Lookism"
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
@@ -439,7 +454,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Author</label>
                         <input type="text" name="author" placeholder="Author name"
@@ -447,12 +462,12 @@
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Total Chapters</label>
-                        <input type="number" name="total_chapters" min="1" placeholder="200"
+                        <input type="number" name="total_chapters" x-model="manualForm.total_chapters" @input="syncProgress(manualForm)" min="1" placeholder="200"
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Total Volumes</label>
-                        <input type="number" name="total_volumes" min="1" placeholder="14"
+                        <input type="number" name="total_volumes" x-model="manualForm.total_volumes" @input="syncProgress(manualForm)" min="1" placeholder="14"
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                 </div>
@@ -461,10 +476,11 @@
                     <input type="url" name="image_url" placeholder="https://..."
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
-                <div class="grid grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="col-span-2">
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                        <select name="status" x-model="manualForm.status" @change="syncProgress(manualForm)"
+                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="reading">Reading</option>
                             <option value="plan_to_read">Plan to Read</option>
                             <option value="completed">Completed</option>
@@ -473,12 +489,12 @@
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Chapter</label>
-                        <input type="number" name="current_chapter" value="0" min="0" required
+                        <input type="number" name="current_chapter" x-model="manualForm.current_chapter" min="0" required
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Volume</label>
-                        <input type="number" name="current_volume" value="0" min="0" required
+                        <input type="number" name="current_volume" x-model="manualForm.current_volume" min="0" required
                                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                     </div>
                 </div>
@@ -501,16 +517,20 @@
     </div>
 
     <!-- Edit Modal -->
-    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-        <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h2 class="text-lg font-bold text-white" x-text="'Edit: ' + editForm.title"></h2>
+    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
+        <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div>
+                <h2 class="text-lg font-bold text-white" x-text="'Edit: ' + editForm.title"></h2>
+                <p x-show="editForm.total_chapters || editForm.total_volumes" class="text-xs text-slate-400 mt-0.5"
+                   x-text="(editForm.total_chapters ? editForm.total_chapters + ' ch' : '? ch') + ' · ' + (editForm.total_volumes ? editForm.total_volumes + ' vol' : '? vol')"></p>
+            </div>
             <form method="POST" :action="editAction" class="space-y-4">
                 @csrf
                 @method('PUT')
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                        <select name="status" x-model="editForm.status"
+                        <select name="status" x-model="editForm.status" @change="syncProgress(editForm)"
                                 class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                             <option value="reading">Reading</option>
                             <option value="plan_to_read">Plan to Read</option>

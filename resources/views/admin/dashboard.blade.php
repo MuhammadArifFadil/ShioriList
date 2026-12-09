@@ -16,8 +16,8 @@
     </div>
 
     <!-- KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-6">
             <div class="flex items-center justify-between">
                 <p class="text-sm text-slate-400">Users Online Now</p>
                 <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
