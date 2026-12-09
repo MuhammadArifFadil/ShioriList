@@ -93,7 +93,6 @@
     }
 }" class="space-y-6">
 
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-white">My Anime List</h1>
@@ -107,7 +106,6 @@
         </div>
     </div>
 
-    <!-- Online API Search & Import Widget -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
             <h2 class="text-sm font-semibold text-indigo-400">Find &amp; Add Anime Online (Jikan / AniList)</h2>
@@ -163,7 +161,6 @@
         </div>
     </div>
 
-    <!-- Search My List + Status Filter Tabs + View Switcher -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <form method="GET" action="{{ route('my-animes.index') }}" class="flex flex-col sm:flex-row flex-1 gap-2">
@@ -188,7 +185,6 @@
                 </div>
             </form>
 
-            <!-- Grid / List View Switcher -->
             <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 w-full sm:w-auto">
                 <a href="{{ route('my-animes.index', array_filter(['status' => $status, 'q' => $q, 'view' => 'grid'])) }}"
                    class="text-center px-3 py-1.5 rounded-md text-xs font-semibold transition {{ $viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white' }}">
@@ -201,7 +197,6 @@
             </div>
         </div>
 
-        <!-- Status Filter Tabs -->
         <div class="flex flex-wrap gap-2">
             @php
                 $tabs = [
@@ -221,7 +216,6 @@
         </div>
     </div>
 
-    <!-- Content: List (Table) or Grid (Cards) -->
     @if($viewMode === 'list')
         <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
@@ -393,7 +387,6 @@
 
     {{ $logs->onEachSide(1)->links('vendor.pagination.shiori', ['accent' => 'indigo']) }}
 
-    <!-- Add Anime Modal (from API Search) -->
     <div x-show="showImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
         <div @click.away="showImportModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
@@ -445,7 +438,6 @@
         </div>
     </div>
 
-    <!-- Add Manual Anime Modal -->
     <div x-show="showManualModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
         <div @click.away="showManualModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h2 class="text-lg font-bold text-white">Add Custom / Manual Anime</h2>
@@ -508,7 +500,6 @@
         </div>
     </div>
 
-    <!-- Edit Modal -->
     <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4">
         <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>

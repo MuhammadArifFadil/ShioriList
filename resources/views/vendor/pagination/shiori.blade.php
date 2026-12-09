@@ -16,7 +16,6 @@
                 Pages
             </span>
 
-            {{-- Previous Page Link --}}
             @if ($paginator->onFirstPage())
                 <span class="px-3 py-2 rounded-lg bg-slate-900/50 border border-slate-800/60 text-xs font-medium text-slate-600 cursor-not-allowed select-none">
                     &laquo; Prev
@@ -28,7 +27,6 @@
                 </a>
             @endif
 
-            {{-- Pagination Elements --}}
             @foreach ($elements as $element)
                 @if (is_string($element))
                     <span class="px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800/60 text-xs font-medium text-slate-500 select-none">
@@ -53,7 +51,6 @@
                 @endif
             @endforeach
 
-            {{-- Next Page Link --}}
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next"
                    class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">

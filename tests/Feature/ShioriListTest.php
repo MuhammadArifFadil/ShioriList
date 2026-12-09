@@ -45,7 +45,6 @@ class ShioriListTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'user']);
 
-        // Manual add
         $this->actingAs($user)
             ->post('/my-animes/manual', [
                 'title' => 'Custom Indie Anime',
@@ -58,7 +57,6 @@ class ShioriListTest extends TestCase
             ])
             ->assertRedirect('/my-animes');
 
-        // Import from API payload with modal fields
         $this->actingAs($user)
             ->post('/my-animes/import', [
                 'mal_id' => 11757,
@@ -79,14 +77,12 @@ class ShioriListTest extends TestCase
             'review_notes' => 'Aincrad arc is iconic',
         ]);
 
-        // Search in grid view
         $this->actingAs($user)
             ->get('/my-animes?q=Sword')
             ->assertOk()
             ->assertSee('Sword Art Online')
             ->assertDontSee('Custom Indie Anime');
 
-        // List view
         $this->actingAs($user)
             ->get('/my-animes?view=list')
             ->assertOk()
@@ -98,7 +94,6 @@ class ShioriListTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'user']);
 
-        // Manual add
         $this->actingAs($user)
             ->post('/my-comics/manual', [
                 'type' => 'Manhwa',
@@ -111,7 +106,6 @@ class ShioriListTest extends TestCase
             ])
             ->assertRedirect('/my-comics');
 
-        // Import from API payload
         $this->actingAs($user)
             ->post('/my-comics/import', [
                 'mal_id' => 11,
@@ -124,7 +118,6 @@ class ShioriListTest extends TestCase
             ])
             ->assertRedirect('/my-comics');
 
-        // Search + list view
         $this->actingAs($user)
             ->get('/my-comics?q=NARUTO&view=list')
             ->assertOk()
@@ -153,13 +146,11 @@ class ShioriListTest extends TestCase
             'password' => bcrypt('secret123'),
         ]);
 
-        // Wrong email
         $this->post('/login', [
             'email' => 'notfound@gmail.com',
             'password' => 'secret123',
         ])->assertSessionHasErrors('email');
 
-        // Wrong password
         $this->post('/login', [
             'email' => 'kurone@gmail.com',
             'password' => 'wrongpass',
@@ -209,7 +200,6 @@ class ShioriListTest extends TestCase
             'email' => $user->email_hash,
         ]);
 
-        // Set known token and test password reset
         $plainToken = 'test-reset-token-123';
         DB::table('password_reset_tokens')
             ->where('email', $user->email_hash)

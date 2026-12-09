@@ -15,7 +15,6 @@
         </a>
     </div>
 
-    <!-- KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-6">
             <div class="flex items-center justify-between">
@@ -45,7 +44,6 @@
         </div>
     </div>
 
-    <!-- Users Online Status Table -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
             <h2 class="text-base font-semibold text-white">All Accounts &amp; Online Status</h2>

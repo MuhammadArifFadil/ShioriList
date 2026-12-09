@@ -27,7 +27,6 @@ return new class extends Migration
             try {
                 $plainEmail = Crypt::decryptString($user->email);
             } catch (\Throwable $e) {
-                // Existing plaintext email
             }
 
             $hash = hash_hmac('sha256', mb_strtolower(trim($plainEmail)), $appKey);

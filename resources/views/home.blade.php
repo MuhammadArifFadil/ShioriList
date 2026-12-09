@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="space-y-6 sm:space-y-8">
-    <!-- Hero Header -->
     <div class="text-center max-w-2xl mx-auto space-y-2 sm:space-y-3 pt-1 sm:pt-2">
         <img src="{{ asset('images/shiorilist-logo.png') }}" alt="ShioriList Logo"
              class="h-28 w-28 sm:h-44 sm:w-44 mx-auto object-contain">
@@ -16,7 +15,6 @@
         </p>
     </div>
 
-    <!-- Account Reminder Banner (for Guests) -->
     @guest
         <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3">
@@ -41,9 +39,7 @@
         </div>
     @endguest
 
-    <!-- Two Main Boxes: Left = Anime, Right = Comic -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
-        <!-- Left Box: Anime -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-56 sm:h-72 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 overflow-hidden flex items-center justify-center">
                 @if($latestAnime)
@@ -103,7 +99,6 @@
             </div>
         </div>
 
-        <!-- Right Box: Comic -->
         <div class="group bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl overflow-hidden shadow-xl flex flex-col transition">
             <div class="relative h-56 sm:h-72 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 overflow-hidden flex items-center justify-center">
                 @if($latestComic)
