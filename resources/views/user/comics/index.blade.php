@@ -199,13 +199,13 @@
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-950/60 text-slate-400 uppercase text-xs">
                         <tr>
-                            <th class="px-4 py-3">Comic</th>
-                            <th class="px-4 py-3">Type</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Progress</th>
-                            <th class="px-4 py-3">Rating</th>
-                            <th class="px-4 py-3">Notes</th>
-                            <th class="px-4 py-3 text-right">Actions</th>
+                            <th class="px-4 py-3 text-left">Comic</th>
+                            <th class="px-4 py-3 text-center">Type</th>
+                            <th class="px-4 py-3 text-center">Status</th>
+                            <th class="px-4 py-3 text-center">Progress</th>
+                            <th class="px-4 py-3 text-center">Rating</th>
+                            <th class="px-4 py-3 text-center">Notes</th>
+                            <th class="px-4 py-3 text-left">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800">
@@ -231,26 +231,26 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-semibold uppercase">
+                                <td class="px-4 py-3 text-center">
+                                    <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-semibold uppercase">
                                         {{ $log->comic->type }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase {{ $badgeColor }}">
+                                <td class="px-4 py-3 text-center">
+                                    <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-semibold uppercase {{ $badgeColor }}">
                                         {{ str_replace('_', ' ', $log->status) }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-slate-300 whitespace-nowrap">
+                                <td class="px-4 py-3 text-center text-slate-300 whitespace-nowrap">
                                     Ch. {{ $log->current_chapter }} / {{ $totalCh ?? '?' }}
                                 </td>
-                                <td class="px-4 py-3 text-amber-400 font-semibold whitespace-nowrap">
+                                <td class="px-4 py-3 text-center text-amber-400 font-semibold whitespace-nowrap">
                                     {{ $log->personal_rating ? "★ {$log->personal_rating}/10" : '-' }}
                                 </td>
-                                <td class="px-4 py-3 text-xs text-slate-400 max-w-xs truncate">
+                                <td class="px-4 py-3 text-center text-xs text-slate-400 max-w-xs truncate">
                                     {{ $log->review_notes ?? '-' }}
                                 </td>
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td class="px-4 py-3 text-left whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <form method="POST" action="{{ route('my-comics.increment', $log) }}" class="inline">
                                             @csrf
