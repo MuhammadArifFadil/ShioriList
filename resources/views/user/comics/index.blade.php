@@ -14,9 +14,9 @@
     showManualModal: false,
     showEditModal: false,
     importForm: { mal_id: '', type: 'Manga', title: '', image_url: '', total_chapters: '', total_volumes: '', author: '', score_mal: '', synopsis: '', status: 'reading', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '' },
-    manualForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0 },
+    manualForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0, genres: '' },
     editAction: '',
-    editForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '', title: '' },
+    editForm: { status: 'reading', total_chapters: '', total_volumes: '', current_chapter: 0, current_volume: 0, personal_rating: '', review_notes: '', title: '', genres: '' },
     init() {
         try {
             const saved = sessionStorage.getItem('shiori_comic_api_state');
@@ -59,7 +59,8 @@
             current_chapter: 0,
             current_volume: 0,
             personal_rating: '',
-            review_notes: ''
+            review_notes: '',
+            genres: (item.genres ?? []).map(g => typeof g === 'string' ? g : g.name).filter(Boolean).join(', ')
         };
         this.showImportModal = true;
     },
@@ -94,7 +95,8 @@
             current_chapter: log.current_chapter,
             current_volume: log.current_volume,
             personal_rating: log.personal_rating ?? '',
-            review_notes: log.review_notes ?? ''
+            review_notes: log.review_notes ?? '',
+            genres: (log.comic.genres ?? []).map(g => g.name).join(', ')
         };
         this.showEditModal = true;
     }
@@ -173,6 +175,10 @@
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
                 <input type="hidden" name="view" value="{{ $viewMode }}">
+                <select name="genre" onchange="this.form.requestSubmit()" aria-label="Filter comics by genre" class="w-full sm:w-48 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                    <option value="">All genres</option>
+                    @foreach($genres as $genre)<option value="{{ $genre->slug }}" @selected($genreSlug === $genre->slug)>{{ $genre->name }}</option>@endforeach
+                </select>
                 <input type="text" name="q" value="{{ $q }}"
                        placeholder="Search my reading list (title, author, type, notes)..."
                        class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
@@ -449,6 +455,10 @@
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="importForm.genres" list="comic-genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>
                     <textarea name="review_notes" rows="3" x-model="importForm.review_notes"
                               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100"></textarea>
@@ -533,6 +543,10 @@
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="manualForm.genres" list="comic-genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>
                     <textarea name="review_notes" rows="2"
                               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100"></textarea>
@@ -581,6 +595,10 @@
                     <label class="block text-xs text-slate-400 mb-1">Personal Rating (1–10)</label>
                     <input type="number" name="personal_rating" x-model="editForm.personal_rating" min="1" max="10"
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="editForm.genres" list="comic-genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
                 <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>

@@ -13,10 +13,10 @@
     showImportModal: false,
     showManualModal: false,
     showEditModal: false,
-    importForm: { mal_id: '', title: '', image_url: '', total_episodes: '', studio: '', score_mal: '', synopsis: '', status: 'watching', current_episode: 0, personal_rating: '', review_notes: '' },
-    manualForm: { status: 'watching', total_episodes: '', current_episode: 0 },
+    importForm: { mal_id: '', title: '', image_url: '', total_episodes: '', studio: '', score_mal: '', synopsis: '', status: 'watching', current_episode: 0, personal_rating: '', review_notes: '', genres: '' },
+    manualForm: { status: 'watching', total_episodes: '', current_episode: 0, genres: '' },
     editAction: '',
-    editForm: { status: 'watching', total_episodes: '', current_episode: 0, personal_rating: '', review_notes: '', title: '' },
+    editForm: { status: 'watching', total_episodes: '', current_episode: 0, personal_rating: '', review_notes: '', title: '', genres: '' },
     init() {
         try {
             const saved = sessionStorage.getItem('shiori_anime_api_state');
@@ -51,6 +51,7 @@
             studio: item.studio ?? '',
             score_mal: item.score_mal ?? '',
             synopsis: item.synopsis ?? '',
+            genres: (item.genres ?? []).map(g => typeof g === 'string' ? g : g.name).filter(Boolean).join(', '),
             status: 'watching',
             current_episode: 0,
             personal_rating: '',
@@ -87,11 +88,16 @@
             status: log.status,
             current_episode: log.current_episode,
             personal_rating: log.personal_rating ?? '',
-            review_notes: log.review_notes ?? ''
+            review_notes: log.review_notes ?? '',
+            genres: (log.anime.genres ?? []).map(g => g.name).join(', ')
         };
         this.showEditModal = true;
     }
 }" class="space-y-6">
+
+    <datalist id="genre-suggestions">
+        @foreach($genres as $genre)<option value="{{ $genre->name }}">@endforeach
+    </datalist>
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -168,6 +174,10 @@
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
                 <input type="hidden" name="view" value="{{ $viewMode }}">
+                <select name="genre" onchange="this.form.requestSubmit()" aria-label="Filter anime by genre" class="w-full sm:w-48 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                    <option value="">All genres</option>
+                    @foreach($genres as $genre)<option value="{{ $genre->slug }}" @selected($genreSlug === $genre->slug)>{{ $genre->name }}</option>@endforeach
+                </select>
                 <input type="text" name="q" value="{{ $q }}"
                        placeholder="Search my watchlist (title, studio, notes)..."
                        class="w-full sm:flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
@@ -426,6 +436,10 @@
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="importForm.genres" list="genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>
                     <textarea name="review_notes" rows="3" x-model="importForm.review_notes"
                               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100"></textarea>
@@ -488,6 +502,10 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="manualForm.genres" list="genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>
                     <textarea name="review_notes" rows="2"
                               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100"></textarea>
@@ -530,6 +548,10 @@
                     <label class="block text-xs text-slate-400 mb-1">Personal Rating (1–10)</label>
                     <input type="number" name="personal_rating" x-model="editForm.personal_rating" min="1" max="10"
                            class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Genres (comma separated)</label>
+                    <input name="genres" x-model="editForm.genres" list="genre-suggestions" placeholder="Action, Fantasy" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100">
                 </div>
                 <div>
                     <label class="block text-xs text-slate-400 mb-1">Review Notes</label>

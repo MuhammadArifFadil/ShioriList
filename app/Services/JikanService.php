@@ -13,9 +13,9 @@ class JikanService
 
     public function searchAnime(string $query, int $limit = 8): array
     {
-        $cacheKey = 'shiori_search_anime_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
+        $cacheKey = 'shiori_search_anime_v2_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
 
-        return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($query, $limit) {
+        return Cache::remember($cacheKey, now()->addMinutes(30), function () use ($query, $limit) {
             $anilistResults = $this->searchAniListAnime($query, $limit);
             if (! empty($anilistResults)) {
                 return $anilistResults;
@@ -27,9 +27,9 @@ class JikanService
 
     public function searchComic(string $query, int $limit = 8): array
     {
-        $cacheKey = 'shiori_search_comic_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
+        $cacheKey = 'shiori_search_comic_v2_' . md5(mb_strtolower(trim($query)) . '_' . $limit);
 
-        return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($query, $limit) {
+        return Cache::remember($cacheKey, now()->addMinutes(30), function () use ($query, $limit) {
             $anilistResults = $this->searchAniListComic($query, $limit);
             if (! empty($anilistResults)) {
                 return $anilistResults;
@@ -41,8 +41,8 @@ class JikanService
 
     private function fetchFromJikan(string $endpoint, string $query, int $limit, callable $mapper): array
     {
-        $client = Http::timeout(5)
-            ->connectTimeout(3);
+        $client = Http::timeout(3)
+            ->connectTimeout(1);
 
         if (app()->isLocal()) {
             $client = $client->withoutVerifying();
@@ -79,6 +79,7 @@ class JikanService
                     coverImage { large }
                     episodes
                     averageScore
+                    genres
                     description(asHtml: false)
                     studios(isMain: true) { nodes { name } }
                 }
@@ -98,6 +99,7 @@ class JikanService
                 'total_episodes' => $item['episodes'] ?? null,
                 'studio' => $item['studios']['nodes'][0]['name'] ?? null,
                 'score_mal' => $score,
+                'genres' => $this->normalizeGenres($item['genres'] ?? []),
                 'synopsis' => isset($item['description']) ? strip_tags($item['description']) : null,
             ];
         })->values()->all();
@@ -118,6 +120,7 @@ class JikanService
                     chapters
                     volumes
                     averageScore
+                    genres
                     description(asHtml: false)
                     staff(perPage: 1) { nodes { name { full } } }
                 }
@@ -146,6 +149,7 @@ class JikanService
                 'total_volumes' => $item['volumes'] ?? null,
                 'author' => $item['staff']['nodes'][0]['name']['full'] ?? null,
                 'score_mal' => $score,
+                'genres' => $this->normalizeGenres($item['genres'] ?? []),
                 'synopsis' => isset($item['description']) ? strip_tags($item['description']) : null,
             ];
         })->values()->all();
@@ -153,7 +157,7 @@ class JikanService
 
     private function queryAniList(string $graphql, string $search, int $perPage): array
     {
-        $client = Http::timeout(10)->connectTimeout(5);
+        $client = Http::timeout(4)->connectTimeout(2);
         if (app()->isLocal()) {
             $client = $client->withoutVerifying();
         }
@@ -177,6 +181,13 @@ class JikanService
         }
     }
 
+    private function normalizeGenres(array $genres): array
+    {
+        return collect($genres)->map(fn ($genre) => is_array($genre) ? ($genre['name'] ?? null) : $genre)
+            ->filter(fn ($genre) => is_string($genre) && trim($genre) !== '')
+            ->map(fn ($genre) => trim($genre))->unique()->values()->all();
+    }
+
     public function mapAnime(array $data): array
     {
         return [
@@ -188,6 +199,7 @@ class JikanService
             'total_episodes' => $data['episodes'] ?? null,
             'studio' => $data['studios'][0]['name'] ?? null,
             'score_mal' => $data['score'] ?? null,
+            'genres' => $this->normalizeGenres($data['genres'] ?? []),
             'synopsis' => $data['synopsis'] ?? null,
         ];
     }
@@ -208,6 +220,7 @@ class JikanService
             'total_volumes' => $data['volumes'] ?? null,
             'author' => $data['authors'][0]['name'] ?? null,
             'score_mal' => $data['score'] ?? null,
+            'genres' => $this->normalizeGenres($data['genres'] ?? []),
             'synopsis' => $data['synopsis'] ?? null,
         ];
     }

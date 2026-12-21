@@ -3,6 +3,9 @@
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # Database Backups & Local SQLite/SQL Dumps (PRIVATE)
 *.sql
@@ -12,6 +15,11 @@
 # Application Logs & Encryption Keys (PRIVATE)
 /storage/logs/*.log
 /storage/*.key
+*.pem
+*.p12
+*.pfx
+*.credentials
+credentials.json
 .phpactor.json
 .phpunit.result.cache
 /.fleet

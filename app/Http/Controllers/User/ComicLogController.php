@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Comic;
 use App\Models\ComicLog;
 use App\Services\JikanService;
+use App\Models\Genre;
+use App\Services\GenreSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,17 +25,21 @@ class ComicLogController extends Controller
         $status = $request->string('status')->toString();
         $q = $request->string('q')->trim()->toString();
         $viewMode = $request->string('view')->toString() === 'list' ? 'list' : 'grid';
+        $genreSlug = $request->string('genre')->toString();
 
-        $allLogs = ComicLog::where('user_id', $user->id)->get();
+        $countRow = ComicLog::where('user_id', $user->id)
+            ->when($genreSlug !== '', fn ($query) => $query->whereHas('comic.genres', fn ($genre) => $genre->where('slug', $genreSlug)))
+            ->selectRaw("COUNT(*) as all_count, SUM(CASE WHEN status = 'reading' THEN 1 ELSE 0 END) as reading_count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count, SUM(CASE WHEN status = 'plan_to_read' THEN 1 ELSE 0 END) as plan_count, SUM(CASE WHEN status = 'dropped' THEN 1 ELSE 0 END) as dropped_count")
+            ->first();
         $counts = [
-            'all' => $allLogs->count(),
-            'reading' => $allLogs->where('status', 'reading')->count(),
-            'completed' => $allLogs->where('status', 'completed')->count(),
-            'plan_to_read' => $allLogs->where('status', 'plan_to_read')->count(),
-            'dropped' => $allLogs->where('status', 'dropped')->count(),
+            'all' => (int) $countRow->all_count,
+            'reading' => (int) $countRow->reading_count,
+            'completed' => (int) $countRow->completed_count,
+            'plan_to_read' => (int) $countRow->plan_count,
+            'dropped' => (int) $countRow->dropped_count,
         ];
 
-        $logs = ComicLog::with('comic')
+        $logs = ComicLog::with('comic.genres')
             ->where('user_id', $user->id)
             ->when(in_array($status, self::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->when($q !== '', function ($query) use ($q) {
@@ -44,14 +50,16 @@ class ComicLogController extends Controller
                             ->orWhere('type', 'like', "%{$q}%"));
                 });
             })
+            ->when($genreSlug !== '', fn ($query) => $query->whereHas('comic.genres', fn ($g) => $g->where('slug', $genreSlug)))
             ->latest('updated_at')
             ->paginate(12)
             ->withQueryString();
 
-        $existingComicIds = $allLogs->pluck('comic_id')->all();
+        $existingComicIds = ComicLog::where('user_id', $user->id)->pluck('comic_id');
         $existingMalIds = Comic::whereIn('id', $existingComicIds)->pluck('mal_id')->all();
 
-        return view('user.comics.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'existingMalIds'));
+        $genres = Genre::whereHas('comics.logs', fn ($query) => $query->where('user_id', $user->id))->orderBy('name')->get();
+        return view('user.comics.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'existingMalIds', 'genres', 'genreSlug'));
     }
 
     public function searchApi(Request $request, JikanService $jikan): JsonResponse
@@ -82,6 +90,7 @@ class ComicLogController extends Controller
             'current_volume' => ['nullable', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $status = $validated['status'] ?? 'reading';
@@ -103,6 +112,7 @@ class ComicLogController extends Controller
                 'synopsis' => $validated['synopsis'] ?? null,
             ]
         );
+        app(GenreSyncService::class)->sync($comic, $validated['genres'] ?? null);
 
         ComicLog::updateOrCreate(
             [
@@ -144,6 +154,7 @@ class ComicLogController extends Controller
             'current_volume' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $malId = $validated['mal_id'] ?? ((int) (Comic::max('mal_id') >= 900000000 ? Comic::max('mal_id') + 1 : 900000001));
@@ -161,6 +172,7 @@ class ComicLogController extends Controller
                 'synopsis' => $validated['synopsis'] ?? null,
             ]
         );
+        app(GenreSyncService::class)->sync($comic, $validated['genres'] ?? null);
 
         $currentChapter = $validated['current_chapter'];
         $currentVolume = $validated['current_volume'];
@@ -207,6 +219,7 @@ class ComicLogController extends Controller
             'current_volume' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $validated['user_id'] = $user->id;
@@ -232,6 +245,7 @@ class ComicLogController extends Controller
             'current_volume' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         if ($validated['status'] === 'completed') {
@@ -249,6 +263,7 @@ class ComicLogController extends Controller
         }
 
         $comicLog->update($validated);
+        app(GenreSyncService::class)->sync($comicLog->comic, $validated['genres'] ?? null);
 
         return back()->with('success', 'Reading list entry updated.');
     }

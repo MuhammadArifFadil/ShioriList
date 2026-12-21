@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Anime;
 use App\Models\AnimeLog;
 use App\Services\JikanService;
+use App\Services\GenreSyncService;
+use App\Models\Genre;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,17 +24,21 @@ class AnimeLogController extends Controller
         $status = $request->string('status')->toString();
         $q = $request->string('q')->trim()->toString();
         $viewMode = $request->string('view')->toString() === 'list' ? 'list' : 'grid';
+        $genreSlug = $request->string('genre')->toString();
 
-        $allLogs = AnimeLog::where('user_id', $user->id)->get();
+        $countRow = AnimeLog::where('user_id', $user->id)
+            ->when($genreSlug !== '', fn ($query) => $query->whereHas('anime.genres', fn ($genre) => $genre->where('slug', $genreSlug)))
+            ->selectRaw("COUNT(*) as all_count, SUM(CASE WHEN status = 'watching' THEN 1 ELSE 0 END) as watching_count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count, SUM(CASE WHEN status = 'plan_to_watch' THEN 1 ELSE 0 END) as plan_count, SUM(CASE WHEN status = 'dropped' THEN 1 ELSE 0 END) as dropped_count")
+            ->first();
         $counts = [
-            'all' => $allLogs->count(),
-            'watching' => $allLogs->where('status', 'watching')->count(),
-            'completed' => $allLogs->where('status', 'completed')->count(),
-            'plan_to_watch' => $allLogs->where('status', 'plan_to_watch')->count(),
-            'dropped' => $allLogs->where('status', 'dropped')->count(),
+            'all' => (int) $countRow->all_count,
+            'watching' => (int) $countRow->watching_count,
+            'completed' => (int) $countRow->completed_count,
+            'plan_to_watch' => (int) $countRow->plan_count,
+            'dropped' => (int) $countRow->dropped_count,
         ];
 
-        $logs = AnimeLog::with('anime')
+        $logs = AnimeLog::with('anime.genres')
             ->where('user_id', $user->id)
             ->when(in_array($status, self::STATUSES, true), fn ($query) => $query->where('status', $status))
             ->when($q !== '', function ($query) use ($q) {
@@ -42,14 +48,16 @@ class AnimeLogController extends Controller
                             ->orWhere('studio', 'like', "%{$q}%"));
                 });
             })
+            ->when($genreSlug !== '', fn ($query) => $query->whereHas('anime.genres', fn ($g) => $g->where('slug', $genreSlug)))
             ->latest('updated_at')
             ->paginate(12)
             ->withQueryString();
 
-        $existingAnimeIds = $allLogs->pluck('anime_id')->all();
+        $existingAnimeIds = AnimeLog::where('user_id', $user->id)->pluck('anime_id');
         $existingMalIds = Anime::whereIn('id', $existingAnimeIds)->pluck('mal_id')->all();
 
-        return view('user.animes.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'existingMalIds'));
+        $genres = Genre::whereHas('animes.logs', fn ($query) => $query->where('user_id', $user->id))->orderBy('name')->get();
+        return view('user.animes.index', compact('logs', 'counts', 'status', 'q', 'viewMode', 'existingMalIds', 'genres', 'genreSlug'));
     }
 
     public function searchApi(Request $request, JikanService $jikan): JsonResponse
@@ -77,6 +85,7 @@ class AnimeLogController extends Controller
             'current_episode' => ['nullable', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $status = $validated['status'] ?? 'watching';
@@ -111,6 +120,7 @@ class AnimeLogController extends Controller
                 'completed_at' => $status === 'completed' ? today() : null,
             ]
         );
+        app(GenreSyncService::class)->sync($anime, $validated['genres'] ?? null);
 
         return redirect()->route('my-animes.index')
             ->with('success', "Added \"{$anime->title}\" to your Anime list.");
@@ -130,6 +140,7 @@ class AnimeLogController extends Controller
             'current_episode' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $malId = $validated['mal_id'] ?? ((int) (Anime::max('mal_id') >= 900000000 ? Anime::max('mal_id') + 1 : 900000001));
@@ -164,6 +175,7 @@ class AnimeLogController extends Controller
                 'completed_at' => $validated['status'] === 'completed' ? today() : null,
             ]
         );
+        app(GenreSyncService::class)->sync($anime, $validated['genres'] ?? null);
 
         return redirect()->route('my-animes.index')
             ->with('success', "Anime \"{$anime->title}\" created and added to your list.");
@@ -183,6 +195,7 @@ class AnimeLogController extends Controller
             'current_episode' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $validated['user_id'] = $user->id;
@@ -207,6 +220,7 @@ class AnimeLogController extends Controller
             'current_episode' => ['required', 'integer', 'min:0'],
             'personal_rating' => ['nullable', 'integer', 'min:1', 'max:10'],
             'review_notes' => ['nullable', 'string', 'max:2000'],
+            'genres' => ['nullable', 'string', 'max:1000'],
         ]);
 
         if ($validated['status'] === 'completed') {
@@ -221,6 +235,7 @@ class AnimeLogController extends Controller
         }
 
         $animeLog->update($validated);
+        app(GenreSyncService::class)->sync($animeLog->anime, $validated['genres'] ?? null);
 
         return back()->with('success', 'Watchlist entry updated.');
     }

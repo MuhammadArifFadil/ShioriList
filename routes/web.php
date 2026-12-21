@@ -60,6 +60,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 Route::middleware('auth')->group(function () {
     Route::get('/my-animes', [AnimeLogController::class, 'index'])->name('my-animes.index');
+    Route::get('/my-animes/genres', [AnimeLogController::class, 'index'])->name('my-animes.genres');
     Route::get('/my-animes/api-search', [AnimeLogController::class, 'searchApi'])->name('my-animes.api-search');
     Route::post('/my-animes/import', [AnimeLogController::class, 'import'])->name('my-animes.import');
     Route::post('/my-animes/manual', [AnimeLogController::class, 'storeManual'])->name('my-animes.manual');
